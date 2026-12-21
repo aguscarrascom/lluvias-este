@@ -1,0 +1,26 @@
+name: Actualizar lluvias
+on:
+  schedule:
+    - cron: "23 11,17,23 * * *" # 8:23, 14:23 y 20:23 de Uruguay
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: actualizar
+jobs:
+  juntar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python recolector/recolectar.py
+      - name: Guardar los datos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos
+          git diff --cached --quiet || (git commit -m "Actualizar datos de lluvia" && git pull --rebase && git push)
