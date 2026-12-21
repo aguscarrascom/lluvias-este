@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lluvias del Este</title>
+<style>
+:root{color-scheme:light;--plane:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--base:#c2c2c2;--accent:#2370cd;--warn-bg:#fff4d6;
+--c1:#cce3fd;--c2:#9dc8f7;--c3:#6aabf1;--c4:#2370cd;--c5:#1757ac;--c6:#0e3d7e;--t1:#191919;--t2:#191919;--t3:#191919;--t4:#fff;--t5:#fff;--t6:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--plane:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#a6a6a6;--grid:#303030;--base:#474747;--accent:#519ced;--warn-bg:#3a2f10;
+--c1:#0e3d7e;--c2:#1757ac;--c3:#2370cd;--c4:#6aabf1;--c5:#9dc8f7;--c6:#cce3fd;--t1:#fff;--t2:#fff;--t3:#fff;--t4:#191919;--t5:#191919;--t6:#191919}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding-top:22px}
+h1{font-size:1.6rem;margin:0;line-height:1.2}h2{font-size:1.15rem;margin:0 0 4px}
+p{margin:0 0 10px;max-width:72ch}.sub{color:var(--ink2);font-size:.9rem}
+nav{display:flex;gap:20px;border-bottom:1px solid var(--grid);margin:16px 0 20px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;font:inherit;color:var(--ink2);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+section.card{background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+label{font-size:.85rem;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
+label.chk{flex-direction:row;align-items:center;color:var(--ink);gap:6px}
+input,select,button.b{font:inherit;min-height:42px;padding:8px 10px;border:1px solid var(--base);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+input[type=checkbox]{min-height:0;width:18px;height:18px}
+button.b{cursor:pointer}button.p{background:#2370cd;border-color:#2370cd;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:2px;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:.82rem;font-weight:600;color:var(--ink2);text-align:center;padding:4px 6px;white-space:nowrap}
+th:first-child{text-align:left;position:sticky;left:0;background:var(--surface);color:var(--ink)}
+td{text-align:center;padding:6px;border-radius:4px;min-width:62px;line-height:1.25}
+td small{display:block;font-size:.72rem;white-space:nowrap}
+th button{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+th button:focus-visible{outline:2px solid var(--accent)}
+.k0{color:var(--ink2);background:var(--plane)}.k1{background:var(--c1);color:var(--t1)}.k2{background:var(--c2);color:var(--t2)}.k3{background:var(--c3);color:var(--t3)}.k4{background:var(--c4);color:var(--t4)}.k5{background:var(--c5);color:var(--t5)}.k6{background:var(--c6);color:var(--t6)}
+.na{color:var(--ink2)}
+tr.med td,tr.med th{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px;font-size:.78rem;margin:10px 0 0}.legend span{padding:2px 8px;border-radius:4px}
+.msg{background:var(--warn-bg);padding:10px 12px;border-radius:6px;margin-bottom:14px}.msg:empty{display:none}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.maps .card{margin:0}
+.map{position:relative;background:#fff;border-radius:6px}.map canvas{display:block;width:100%}.map svg{position:absolute;inset:0;height:100%}.map svg text{fill:#191919;font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:3px}.map svg text.v{font-weight:700}.map.one{max-width:560px}
+#rep td,#rsat td{border-radius:0;border-bottom:1px solid var(--grid)}#rep th,#rsat th{white-space:normal}
+svg{display:block;width:100%;height:auto}svg text{font:12px system-ui,sans-serif;fill:var(--ink2)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:.82rem;max-width:240px;display:none;z-index:9}
+details{margin-top:8px}summary{cursor:pointer;padding:6px 0}
+footer{color:var(--ink2);font-size:.82rem;padding:8px 0 30px}
+.only-print{display:none}[hidden]{display:none!important}
+@media print{
+:root{color-scheme:light;--plane:#fff;--surface:#fff;--ink:#191919;--ink2:#555;--grid:#ddd;--base:#aaa;--accent:#2370cd;--c1:#cce3fd;--c2:#9dc8f7;--c3:#6aabf1;--c4:#2370cd;--c5:#1757ac;--c6:#0e3d7e;--t1:#191919;--t2:#191919;--t3:#191919;--t4:#fff;--t5:#fff;--t6:#fff}
+@page{size:A4 landscape;margin:12mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+nav,.noprint,.row,details,#tip,#rmsg{display:none!important}.only-print{display:block}
+body{font-size:11pt}main,header{max-width:none;padding:0}section.card{border:0;padding:0;break-inside:avoid;margin-bottom:14pt}
+.scroll{overflow:visible}td{min-width:0;padding:4px}th button{color:var(--ink);text-decoration:none}
+#c1 svg,#c2 svg{max-height:46mm}.maps{grid-template-columns:1fr 1fr}.map{max-width:98mm}.map.one{max-width:84mm}#mmsg{display:none!important}footer{padding:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>Lluvias del Este</h1>
+<div class="sub">Norte de Lavalleja y Treinta y Tres</div>
+<div class="only-print sub" id="phead"></div>
+<nav role="tablist" aria-label="Secciones">
+<button role="tab" id="t-f" aria-selected="true" aria-controls="f">Pronóstico</button>
+<button role="tab" id="t-m" aria-selected="false" aria-controls="m">Mapas</button>
+<button role="tab" id="t-r" aria-selected="false" aria-controls="r">Lluvia registrada</button>
+</nav>
+</header>
+<main>
+<div id="f" role="tabpanel" aria-labelledby="t-f">
+ <div class="msg" id="fmsg" role="status"></div>
+ <div class="row">
+  <label>Días<select id="days"><option>3</option><option selected>7</option><option>10</option></select></label>
+  <label>El día va de<select id="cut"><option value="7">7 a 7 h (INUMET)</option><option value="9">9 a 9 h (INIA)</option><option value="0">0 a 24 h</option></select></label>
+  <label>Informe para (opcional)<input id="who" placeholder="Nombre o predio"></label>
+  <button class="b" id="reload">Actualizar</button>
+  <button class="b p" data-print>Guardar PDF</button>
+ </div>
+ <section class="card"><h2>Resumen por localidad</h2>
+  <p class="sub">Número grande: mediana entre modelos, en mm. Abajo: mínimo y máximo. <span class="noprint">Tocá una localidad para ver cada modelo.</span></p>
+  <div class="scroll"><table id="ov"></table></div>
+  <div class="legend" id="leg"></div>
+ </section>
+ <section class="card"><h2 id="dt"></h2>
+  <p class="sub">La barra va del modelo más seco al más lluvioso; la marca es la mediana. Una barra larga indica desacuerdo.</p>
+  <div id="c1"></div><div class="scroll"><table id="det"></table></div>
+  <p class="sub" style="margin-top:10px">El acuerdo entre modelos no es una probabilidad de lluvia: comparten observaciones y pueden equivocarse juntos. Después del quinto día, tomá los mm solo como tendencia.</p>
+ </section>
+ <details class="noprint"><summary>Modelos que cuentan en la mediana</summary><div class="row" id="mods" style="margin-top:8px"></div><p class="sub">JMA (Japón) queda afuera al inicio porque su grilla global es mucho más gruesa. Se muestra igual, como referencia.</p></details>
+ <details class="noprint"><summary>Agregar o quitar puntos</summary>
+  <div class="row" style="margin-top:8px"><label>Nombre<input id="pn"></label><label>Latitud<input id="pa" placeholder="-33.52" inputmode="text"></label><label>Longitud<input id="po" placeholder="-54.94" inputmode="text"></label><button class="b" id="padd">Agregar</button></div>
+  <div class="row" id="plist"></div>
+ </details>
+</div>
+
+<div id="m" role="tabpanel" aria-labelledby="t-m" hidden>
+ <div class="msg" id="mmsg" role="status"></div>
+ <div class="row">
+  <label>Mostrar<select id="mper"></select></label>
+  <label>Modelo<select id="mmod"></select></label>
+  <button class="b" id="mre">Actualizar</button>
+  <button class="b p" data-print>Guardar PDF</button>
+ </div>
+ <div class="maps">
+  <section class="card"><h2>Región este</h2><p class="sub" id="ms1"></p><div class="map" id="mapE"></div></section>
+  <section class="card"><h2>Uruguay</h2><p class="sub" id="ms2"></p><div class="map" id="mapU"></div></section>
+ </div>
+ <div class="legend" id="mleg"></div>
+ <p class="sub" style="margin-top:10px">Lluvia pronosticada en mm. El color se interpola entre puntos separados unos 25 km en la región y 50 km en el país: muestra el patrón general, no el detalle de cada predio.</p>
+</div>
+
+<div id="r" role="tabpanel" aria-labelledby="t-r" hidden>
+ <div class="msg" id="rmsg" role="status"></div>
+ <div class="row">
+  <label>Acumulados hasta<input type="date" id="ref"></label>
+  <label>Informe para (opcional)<input id="who2" placeholder="Nombre o predio"></label>
+  <button class="b p" data-print>Guardar PDF</button>
+ </div>
+ <p class="sub" id="auto" hidden></p>
+ <section class="card"><h2>Medida en estaciones (mm)</h2>
+  <div class="scroll"><table id="rep"></table></div>
+  <p class="sub" id="rnote" style="margin-top:10px"></p>
+ </section>
+ <section class="card"><h2>Estimación satelital por localidad (mm)</h2>
+  <p class="sub">No es una medición: es la estimación IMERG de NASA, en celdas de unos 10 km. Puede errar bastante en tormentas chicas.</p>
+  <div class="row"><button class="b" data-sat="7">Traer 7 días</button><button class="b" data-sat="30">Traer 30 días</button><span class="sub" id="satp" role="status"></span></div>
+  <div class="scroll"><table id="rsat"></table></div>
+  <p class="sub" id="satv" style="margin-top:10px"></p>
+  <div class="row"><label>Mapa satelital<select id="smap"><option value="1">Último día</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option></select></label></div>
+  <div class="only-print sub" id="smp"></div><div class="map one" id="mapS"></div><div class="legend" id="sleg"></div>
+ </section>
+ <section class="card"><h2>Lluvia diaria, últimos 30 días</h2>
+  <div class="row"><label>Estación o localidad<select id="st"></select></label></div>
+  <div class="only-print sub" id="stp"></div><div id="c2"></div>
+ </section>
+ <section class="card"><h2>Estación más cercana a cada localidad</h2>
+  <p class="sub">En tormentas aisladas la lluvia puede cambiar mucho en pocos kilómetros. Distancias aproximadas.</p>
+  <div id="dist"></div>
+ </section>
+ <section class="card noprint" id="manInu"><h2>Cargar las estaciones de INUMET</h2>
+  <p>Abrí el <a href="https://www.inumet.gub.uy/reportes/pages/datos24hv2/" target="_blank" rel="noopener">panel de INUMET</a>, entrá en Opciones y elegí «Precip. Diaria». Copiá acá lo que marca cada estación («TRAZA» es 0).</p>
+  <p class="sub">El panel guarda solo tres días. Los días que no cargues quedan como «sin dato», no como 0.</p>
+  <div class="row"><label>Fecha del panel<input type="date" id="ind"></label><label>Treinta y Tres<input id="in0" inputmode="decimal" size="6"></label><label>Illescas<input id="in1" inputmode="decimal" size="6"></label><label>Lavalleja<input id="in2" inputmode="decimal" size="6"></label><button class="b" id="inadd">Guardar</button></div>
+ </section>
+ <section class="card noprint"><h2>Anotar una lluvia</h2>
+  <p class="sub">Para pluviómetros de productores u otros puntos. Ahí, los días sin anotar desde el primer registro se toman como 0 mm.</p>
+  <div class="row"><label>Lugar<input id="mn" list="locs"><datalist id="locs"></datalist></label>
+  <label>Fuente<select id="ms"><option>Pluviómetro de productor</option><option>Otra</option></select></label>
+  <label>Fecha<input type="date" id="md"></label><label>mm<input id="mm" inputmode="decimal" size="6"></label><button class="b" id="madd">Anotar</button></div>
+ </section>
+ <section class="card noprint" id="manInia"><h2>Actualizar los datos de INIA</h2>
+  <p>Abrí la <a href="https://gras.inia.uy/gras/es/ConsultasWebDBC/consulta_bdagroclima/" target="_blank" rel="noopener">consulta de INIA</a>, elegí «Treinta y Tres - Paso de la Laguna», marcá solo «Precip. Acumulada», valores diarios y archivo CSV. Después cargalo acá.</p>
+  <p>Para Palo a Pique, bajá su <a href="https://gras.inia.uy/agroclima/INIA_WN/datos/TyT/INIA_TyT_PP_dia.csv" target="_blank" rel="noopener">archivo diario</a> y cargalo igual: la app reconoce de qué estación es.</p>
+  <p class="sub">En Paso de la Laguna, la primera vez dejá la fecha inicial en 1971: con esa serie la app calcula el promedio 1991-2020 y la anomalía.</p>
+  <div class="row"><label>Archivo CSV de INIA<input type="file" id="csv" accept=".csv,.txt"></label></div>
+ </section>
+ <section class="card noprint"><h2>Copia de seguridad</h2>
+  <p class="sub">Los registros se guardan solo en este navegador. Bajá una copia cada tanto.</p>
+  <div class="row"><button class="b" id="bk">Bajar copia</button><label>Restaurar copia<input type="file" id="rs" accept=".json"></label><label>Borrar registros de<select id="dst"></select></label><button class="b" id="del">Borrar</button></div>
+ </section>
+</div>
+<footer>Pronósticos: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), a partir de NOAA, ECMWF, DWD, ECCC, UK Met Office, CMA y JMA. Lluvia registrada: INIA GRAS, INUMET (datos preliminares) y registros propios. Satélite: IMERG (NASA), servido por NASA GIBS. Límites: Natural Earth. No sustituye los avisos de INUMET.</footer>
+</main>
+<div id="tip"></div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("lluvias."+k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("lluvias."+k,JSON.stringify(v));return true}catch(e){return false}};
+const MODELS=[["GFS","EE. UU.",["gfs_seamless"]],["ECMWF IFS","Europa",["ecmwf_ifs","ecmwf_ifs025"]],["ICON","Alemania",["icon_seamless"]],["GEM","Canadá",["gem_seamless"]],["UKMO","Reino Unido",["ukmo_seamless"]],["CMA","China",["cma_grapes_global"]],["JMA","Japón",["jma_seamless"]]];
+const BASE=[["Zapicán",-33.523,-54.942],["José Batlle y Ordóñez",-33.467,-55.15],["José Pedro Varela",-33.45,-54.533],["Pirarajá",-33.740,-54.758],["Mariscala",-34.041,-54.777],["Treinta y Tres",-33.231,-54.386],["Santa Clara de Olimar",-32.923,-54.944],["Vergara",-32.944,-53.938]].map(a=>({n:a[0],a:a[1],o:a[2]}));
+const INIA="INIA Paso de la Laguna",IPOS={a:-33.275,o:-54.1722};
+let pts=load("pts",BASE),use=load("use",[1,1,1,1,1,1,0]),sel=0,fc=null;
+/* fechas como texto AAAA-MM-DD, cuentas en UTC */
+const add=(d,n)=>new Date(Date.parse(d+"T00:00Z")+n*864e5).toISOString().slice(0,10);
+const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Montevideo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,h:+p.hour,t:p.hour+":"+p.minute}};
+const dmy=d=>d.split("-").reverse().join("/");
+const wd=d=>new Date(d+"T12:00Z").toLocaleDateString("es-UY",{weekday:"short",timeZone:"UTC"}).replace(".","")+" "+(+d.slice(8))+"/"+(+d.slice(5,7));
+const f1=v=>v==null?"–":(v>=10?Math.round(v):Math.round(v*10)/10).toLocaleString("es-UY");
+const fx=v=>(Math.round(v*10)/10).toLocaleString("es-UY");
+const cls=v=>v==null?"na":v<.2?"k0":v<1?"k1":v<5?"k2":v<15?"k3":v<30?"k4":v<60?"k5":"k6";
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?s.length%2?s[m]:(s[m-1]+s[m])/2:null};
+
+/* ---------- pronóstico ---------- */
+async function getModel(ids){
+ let err;
+ for(const id of ids){
+  try{
+   const u="https://api.open-meteo.com/v1/forecast?latitude="+pts.map(p=>p.a)+"&longitude="+pts.map(p=>p.o)+"&hourly=precipitation&timezone=America%2FMontevideo&past_days=1&forecast_days=12&models="+id;
+   const r=await fetch(u),j=await r.json();
+   if(!r.ok||j.error)throw Error(j.reason||"HTTP "+r.status);
+   const L=(Array.isArray(j)?j:[j]).map(x=>x.hourly);
+   if(L.length!==pts.length||!L.some(h=>h.precipitation.some(v=>v!=null)))throw Error("sin datos");
+   return{t0:L[0].time[0],n:L[0].time.length,v:L.map(h=>h.precipitation)};
+  }catch(e){err=e}
+ }
+ throw err;
+}
+const key=()=>pts.map(p=>p.a+","+p.o).join("|");
+async function refresh(){
+ $("reload").disabled=true;$("fmsg").textContent="Consultando los modelos…";
+ const rs=await Promise.allSettled(MODELS.map(m=>getModel(m[2])));
+ const ok=rs.filter(r=>r.status==="fulfilled").length;
+ if(ok){
+  const n=now();fc={key:key(),at:dmy(n.d)+" "+n.t,m:rs.map(r=>r.status==="fulfilled"?r.value:null)};save("fc",fc);
+  const bad=MODELS.filter((m,i)=>!fc.m[i]).map(m=>m[0]);
+  $("fmsg").textContent=bad.length?"No respondieron: "+bad.join(", ")+". El resumen usa los demás.":"";
+ }else{
+  const why=rs[0].reason&&rs[0].reason.message||"",lim=/limit/i.test(why),c=load("fc",null);fc=c&&c.key===key()?c:null;
+  $("fmsg").textContent=(lim?"El servicio llegó a su límite de consultas. Probá más tarde.":"No se pudo consultar el pronóstico. Revisá la conexión y tocá Actualizar.")+(fc?" Se muestra lo último guardado, del "+fc.at+".":"");
+ }
+ $("reload").disabled=false;drawF();
+}
+/* Open-Meteo informa en cada hora la lluvia de la hora previa: el día 7-7 suma 08:00 … 07:00 del día siguiente */
+function dayMM(m,p,d,cut){
+ const mod=fc&&fc.m[m];if(!mod||!mod.v[p])return null;
+ const i0=Math.round((Date.parse(d+"T00:00Z")-Date.parse(mod.t0+"Z"))/36e5)+cut+1;let s=0;
+ for(let i=i0;i<i0+24;i++){const v=mod.v[p][i];if(i<0||v==null)return null;s+=v}
+ return s;
+}
+function days(){const n=now(),c=+$("cut").value,s=n.h<c?add(n.d,-1):n.d;return Array.from({length:+$("days").value},(_,i)=>add(s,i))}
+function stat(p,d){const c=+$("cut").value,a=MODELS.map((_,m)=>use[m]?dayMM(m,p,d,c):null).filter(v=>v!=null);return a.length?{m:median(a),lo:Math.min(...a),hi:Math.max(...a),n:a.length,w:a.filter(v=>v>=1).length}:null}
+function drawF(){
+ const D=days(),head="<tr><th></th>"+D.map(d=>`<th scope="col">${wd(d)}</th>`).join("")+"</tr>";
+ if(sel>=pts.length)sel=0;
+ $("ov").innerHTML=head+pts.map((p,i)=>`<tr><th scope="row"><button data-p="${i}">${esc(p.n)}</button></th>`+D.map(d=>{const s=stat(i,d);return s?`<td class="${cls(s.m)}">${f1(s.m)}<small>${f1(s.lo)} a ${f1(s.hi)}</small></td>`:'<td class="na">–</td>'}).join("")+"</tr>").join("");
+ $("dt").textContent=pts[sel].n+": modelo por modelo";
+ const c=+$("cut").value,S=D.map(d=>stat(sel,d));
+ $("det").innerHTML=head+MODELS.map((m,i)=>`<tr><th scope="row">${m[0]} <span class="sub">${m[1]}${use[i]?"":", referencia"}</span></th>`+D.map(d=>{const v=dayMM(i,sel,d,c);return`<td class="${cls(v)}">${f1(v)}</td>`}).join("")+"</tr>").join("")+
+ '<tr class="med"><th scope="row">Mediana</th>'+S.map(s=>`<td>${s?f1(s.m):"–"}</td>`).join("")+'</tr><tr><th scope="row">Modelos con 1 mm o más</th>'+S.map(s=>`<td>${s?s.w+" de "+s.n:"–"}</td>`).join("")+"</tr>";
+ rangeChart(D,S);
+}
+function axis(max){const st=[1,2,5,10,20,25,50,100,200].find(s=>max/s<=5)||500;return{st,top:Math.max(st,Math.ceil(max/st)*st)}}
+function frame(max,W,H,L,B){const{st,top}=axis(max),y=v=>10+(H-B-10)*(1-v/top);let g="";for(let v=0;v<=top;v+=st)g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v?"--grid":"--base"})"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;return{y,g}}
+function rangeChart(D,S){
+ if(!S.some(Boolean)){$("c1").innerHTML='<p class="na">Todavía no hay pronóstico para mostrar.</p>';return}
+ const W=Math.max(320,Math.min(1000,$("c1").clientWidth||900)),H=210,L=34,B=26,F=frame(Math.max(5,...S.map(s=>s?s.hi:0)),W,H,L,B),w=(W-L)/D.length;let g=F.g;
+ D.forEach((d,i)=>{const x=L+w*(i+.5),s=S[i];g+=`<text x="${x}" y="${H-6}" text-anchor="middle">${w<52?+d.slice(8)+"/"+ +d.slice(5,7):wd(d)}</text>`;if(!s)return;
+  const a=F.y(s.hi),b=F.y(s.lo);g+=`<rect x="${x-9}" width="18" y="${a}" height="${Math.max(2,b-a)}" rx="4" fill="var(--c2)"/><rect x="${x-13}" width="26" y="${F.y(s.m)-2}" height="4" rx="2" fill="var(--accent)" stroke="var(--surface)"/><rect x="${x-w/2}" width="${w}" y="0" height="${H}" fill="transparent" data-tip="${wd(d)}: mediana ${f1(s.m)} mm, de ${f1(s.lo)} a ${f1(s.hi)}. ${s.w} de ${s.n} modelos con 1 mm o más."/>`});
+ $("c1").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rango y mediana de lluvia por día, en mm">${g}</svg>`;
+}
+
+/* ---------- lluvia registrada ---------- */
+/* Consulta a INIA GRAS del 21/12/2026: 15/11 al 20/12/2026 */
+const SEED=(()=>{const r={};for(let d="2026-11-15";d<="2026-12-20";d=add(d,1))r[d]=0;return Object.assign(r,{"2026-11-20":4.3,"2026-11-24":5.6,"2026-12-01":14.3,"2026-12-02":.3,"2026-12-09":33.5,"2026-12-14":2})})();
+let db=load("db",{[INIA]:{src:"INIA GRAS",ev:false,r:SEED}});
+const PP="INIA Palo a Pique",INU=["INUMET Treinta y Tres","INUMET Illescas","INUMET Lavalleja"];
+const POS={[INIA]:IPOS,[PP]:{a:-33.25,o:-54.483},[INU[0]]:{a:-33.22,o:-54.38},[INU[1]]:{a:-33.6,o:-55.34},[INU[2]]:{a:-34.33,o:-55.09}};
+if(!load("seed2",0)){ /* consultas del 21/12/2026. Palo a Pique: el registrador cierra a las 00 h, se asigna al día anterior */
+ const r={};for(let d="2026-11-09";d<="2026-12-10";d=add(d,1))r[d]=0;
+ Object.assign(r,{"2026-11-16":.1,"2026-11-17":1.8,"2026-11-20":3.4,"2026-11-21":.6,"2026-11-29":.1,"2026-12-01":9.6,"2026-12-02":1.6,"2026-12-08":.1,"2026-12-09":14.4,"2026-12-10":.1});
+ const put=(k,src,v)=>{const s=db[k]||(db[k]={src,ev:false,r:{}});s.r=Object.assign({},v,s.r)};
+ put(PP,"INIA GRAS, estación automática",r);
+ put(INU[0],"INUMET",{"2026-12-19":0,"2026-12-20":.4,"2026-12-21":0});put(INU[1],"INUMET, automática",{"2026-12-19":0,"2026-12-21":0});put(INU[2],"INUMET, automática",{"2026-12-19":0,"2026-12-20":0,"2026-12-21":0});
+ save("db",db);save("seed2",1);
+}
+const last=s=>Object.keys(s.r).sort().pop(),first=s=>Object.keys(s.r).sort()[0];
+function sum(s,a,b){let t=0,have=0,n=0;const f=s.ev?first(s):null;for(let d=a;d<=b;d=add(d,1)){n++;const v=s.r[d];if(v!=null){t+=v;have++}else if(f&&d>=f)have++}return{t,have,n}}
+const periods=ref=>[["Último día",ref],["7 días",add(ref,-6)],["30 días",add(ref,-29)],["Mes",ref.slice(0,8)+"01"],["Año",ref.slice(0,4)+"-01-01"]];
+function normal(s,a,b){ /* mismo período calendario, 1991-2020, años con 90 % o más de los días */
+ if(s.ev)return null;const len=Math.round((Date.parse(b)-Date.parse(a))/864e5),out=[];
+ for(let y=1991;y<=2020;y++){const e=y+(b.slice(5)==="02-29"?"-02-28":b.slice(4)),q=sum(s,a.slice(5)==="01-01"?y+"-01-01":add(e,-len),e);if(q.have/q.n>=.9)out.push(q.t)}
+ return out.length>=20?out.reduce((x,y)=>x+y,0)/out.length:null;
+}
+function drawR(){
+ const names=Object.keys(db),ref=$("ref").value;if(!ref)return;const P=periods(ref);let anom=false;
+ $("rep").innerHTML="<tr><th>Lugar</th>"+P.map((p,i)=>`<th scope="col">${p[0]}<br><span class="sub">${i?"desde "+dmy(p[1]).slice(0,5):dmy(ref).slice(0,5)}</span></th>`).join("")+"</tr>"+names.map(n=>{const s=db[n];return`<tr><th scope="row">${esc(n)}<br><span class="sub">${esc(s.src)}, último dato ${dmy(last(s))}${!s.ev&&last(s)<add(now().d,-4)?" (desactualizada)":""}</span></th>`+P.map((p,i)=>{const q=sum(s,p[1],ref);if(!q.have)return'<td class="na">sin dato</td>';const c=i>1&&q.have===q.n?normal(s,p[1],ref):null;if(c!=null)anom=true;return`<td><b>${fx(q.t)}</b>${q.have<q.n?`<small>${q.have} de ${q.n} días</small>`:""}${c!=null?`<small>normal ${Math.round(c)} (${q.t>=c?"+":"−"}${Math.abs(Math.round((q.t/c-1)*100))} %)</small>`:""}</td>`}).join("")+"</tr>"}).join("");
+ $("rnote").textContent=(anom?"Normal: promedio 1991-2020 de la misma estación para el mismo período del año. ":"Anomalía no disponible: falta cargar la serie larga de INIA. ")+"«x de y días» indica un acumulado incompleto: faltan datos y la lluvia real puede ser mayor. Cada fuente cierra el día a su hora: INUMET a las 7, y lo fecha el día en que cierra; Palo a Pique y el satélite, a medianoche.";
+ const keep=$("st").value,op=a=>a.map(n=>`<option>${esc(n)}</option>`).join(""),sn=pts.map(p=>p.n+SX);$("st").innerHTML=op(names)+op(sn);$("dst").innerHTML=op(names);if(names.concat(sn).includes(keep))$("st").value=keep;
+ $("locs").innerHTML=[...new Set([...pts.map(p=>p.n)])].map(n=>`<option value="${esc(n)}">`).join("");
+ $("dist").innerHTML=pts.map(p=>{const c=Object.keys(POS).filter(k=>db[k]).map(k=>[k,km(p,POS[k])]).sort((a,b)=>a[1]-b[1])[0];return c?`<div>${esc(p.n)}: ${esc(c[0])}, <b>${Math.round(c[1])} km</b></div>`:""}).join("");
+ bars(ref);drawSat(ref);
+}
+function km(p,q){const r=Math.PI/180,h=Math.sin((q.a-p.a)*r/2)**2+Math.cos(p.a*r)*Math.cos(q.a*r)*Math.sin((q.o-p.o)*r/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+function bars(ref){
+ const n=$("st").value,s=db[n]||(n.endsWith(SX)?satSt(pts.find(p=>p.n+SX===n)):null);$("stp").textContent=n;if(!s||!Object.keys(s.r).length){$("c2").innerHTML='<p class="na">Todavía no hay registros.</p>';return}
+ const D=Array.from({length:30},(_,i)=>add(ref,i-29)),V=D.map(d=>s.r[d]??(s.ev&&d>=first(s)?0:null));
+ const W=Math.max(320,Math.min(1000,$("c2").clientWidth||900)),H=210,L=34,B=26,F=frame(Math.max(5,...V.map(v=>v||0)),W,H,L,B),w=(W-L)/30,mx=Math.max(...V.map(v=>v||0));let g=F.g;
+ D.forEach((d,i)=>{const x=L+w*i,v=V[i],h=F.y(0)-F.y(v||0),bw=Math.min(20,w-2),bx=x+(w-bw)/2,r=Math.min(4,h,bw/2);
+  if(v>0)g+=`<path d="M${bx} ${F.y(0)}v${-(h-r)}q0 ${-r} ${r} ${-r}h${bw-2*r}q${r} 0 ${r} ${r}v${h-r}z" fill="var(--accent)"/>`;
+  if(v===mx&&v>0)g+=`<text x="${x+w/2}" y="${Math.max(10,F.y(v)-4)}" text-anchor="middle">${fx(v)}</text>`;
+  if(v==null)g+=`<text x="${x+w/2}" y="${F.y(0)-4}" text-anchor="middle">?</text>`;
+  if((29-i)%5===0)g+=`<text x="${Math.min(W-16,x+w/2)}" y="${H-6}" text-anchor="middle">${dmy(d).slice(0,5)}</text>`;
+  g+=`<rect x="${x}" width="${w}" y="0" height="${H}" fill="transparent" data-tip="${dmy(d)}: ${v==null?"sin dato":fx(v)+" mm"}"/>`});
+ $("c2").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lluvia diaria en ${esc(n)}, en mm">${g}</svg>`;
+}
+/* Acepta ; , o tabulador; coma o punto decimal; AAAA-MM-DD o DD/MM/AAAA. Una sola variable. */
+function parseCSV(t){
+ const out={};let bad=0;
+ for(const line of t.split(/\r?\n/)){
+  let m=line.match(/(\d{4})-(\d{2})-(\d{2})(.*)/),d,rest;
+  if(m){d=`${m[1]}-${m[2]}-${m[3]}`;rest=m[4]}else{m=line.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)/);if(!m)continue;d=`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;rest=m[4]}
+  if(isNaN(Date.parse(d)))continue;
+  rest=rest.replace(/^\s*\d{2}:\d{2}(:\d{2})?/,"").replace(/["']/g,"").replace(/^[\s;,]+|[\s;,]+$/g,"");
+  if(!rest)continue;
+  if(/^\d+([.,]\d+)?$/.test(rest)){const v=+rest.replace(",",".");if(v<=600)out[d]=v;else bad++}else bad++;
+ }
+ return{out,bad,n:Object.keys(out).length};
+}
+function parseTOA(t){ /* Campbell TOA5: el registro diario de las 00:00 corresponde al día que termina */
+ const out={};let bad=0,ix=-1;for(const l of t.split(/\r?\n/)){const c=l.replace(/"/g,"").split(",");if(ix<0){ix=c.indexOf("Rain_mm_Tot");continue}
+  const m=(c[0]||"").match(/^(\d{4}-\d\d-\d\d)/);if(!m)continue;const v=parseFloat(c[ix]);if(v>=0&&v<=600)out[add(m[1],-1)]=v;else bad++}
+ return{out,bad,n:Object.keys(out).length};
+}
+const say=t=>{$("rmsg").textContent=t;scrollTo({top:0,behavior:"smooth"})};
+const keepDB=t=>say(save("db",db)?t:t+" Ojo: este navegador no deja guardar datos; bajá una copia antes de cerrar.");
+
+/* ---------- mapas ---------- */
+const DEP=[["Paysandú",[-58.2,-32.447,-58.165,-32.389,-58.102,-32.311,-58.097,-32.281,-58.107,-32.252,-58.175,-32.174,-58.187,-32.153,-58.181,-32.132,-58.159,-32.102,-58.148,-32.063,-58.145,-32.018,-58.159,-31.944,-58.203,-31.893,-58.196,-31.873,-58.153,-31.836,-58.059,-31.811,-58.049,-31.797,-57.989,-31.643,-57.98,-31.599,-57.987,-31.554,-58.013,-31.526,-58.039,-31.509,-58.004,-31.496,-57.955,-31.501,-57.951,-31.485,-57.944,-31.479,-57.899,-31.47,-57.862,-31.481,-57.787,-31.519,-57.766,-31.567,-57.75,-31.581,-57.595,-31.611,-57.48,-31.668,-57.374,-31.687,-57.327,-31.736,-57.225,-31.765,-57.166,-31.797,-57.059,-31.809,-57.004,-31.791,-56.939,-31.81,-56.829,-31.793,-56.803,-31.798,-56.77,-31.814,-56.702,-31.819,-56.639,-31.85,-56.58,-31.852,-56.492,-31.871,-56.462,-31.865,-56.452,-31.857,-56.442,-31.832,-56.406,-31.797,-56.389,-31.773,-56.374,-31.763,-56.322,-31.751,-56.284,-31.794,-56.277,-31.863,-56.247,-31.901,-56.248,-31.919,-56.28,-31.93,-56.288,-31.94,-56.295,-32.043,-56.323,-32.103,-56.359,-32.232,-56.422,-32.289,-56.489,-32.335,-56.506,-32.357,-56.559,-32.492,-56.605,-32.47,-56.67,-32.426,-56.743,-32.41,-56.772,-32.413,-56.834,-32.405,-56.903,-32.41,-56.927,-32.405,-57.014,-32.368,-57.04,-32.363,-57.089,-32.389,-57.175,-32.393,-57.268,-32.443,-57.296,-32.444,-57.336,-32.433,-57.401,-32.451,-57.47,-32.445,-57.505,-32.472,-57.543,-32.485,-57.562,-32.519,-57.584,-32.536,-57.757,-32.558,-57.768,-32.571,-57.778,-32.602,-57.809,-32.614,-57.909,-32.603,-57.996,-32.582,-58.015,-32.547,-58.05,-32.527,-58.091,-32.49,-58.111,-32.485,-58.191,-32.492,-58.2,-32.447]],["Artigas",[-57.603,-30.191,-57.587,-30.204,-57.567,-30.256,-57.536,-30.274,-57.443,-30.269,-57.43,-30.275,-57.415,-30.296,-57.399,-30.299,-57.354,-30.272,-57.334,-30.273,-57.296,-30.293,-57.27,-30.275,-57.245,-30.293,-57.213,-30.287,-57.184,-30.268,-57.164,-30.239,-57.151,-30.182,-57.13,-30.15,-57.102,-30.121,-57.077,-30.106,-57.038,-30.115,-56.975,-30.097,-56.906,-30.109,-56.831,-30.102,-56.795,-30.124,-56.767,-30.161,-56.642,-30.234,-56.633,-30.247,-56.631,-30.285,-56.575,-30.302,-56.524,-30.357,-56.425,-30.424,-56.386,-30.476,-56.215,-30.582,-56.184,-30.615,-56.171,-30.646,-56.132,-30.672,-56.077,-30.752,-56.011,-30.798,-55.995,-30.826,-55.989,-30.856,-55.994,-30.885,-56.011,-30.913,-56.016,-30.934,-56.022,-31.046,-56.017,-31.074,-56.106,-31.004,-56.14,-30.964,-56.177,-30.94,-56.342,-30.907,-56.416,-30.887,-56.451,-30.894,-56.481,-30.939,-56.526,-30.96,-56.549,-30.982,-56.61,-30.995,-56.699,-31.05,-56.783,-31.062,-56.934,-31.043,-57.0,-31.05,-57.044,-31.074,-57.071,-31.078,-57.156,-31.051,-57.236,-30.989,-57.292,-30.972,-57.424,-30.911,-57.479,-30.875,-57.572,-30.863,-57.636,-30.807,-57.715,-30.758,-57.763,-30.753,-57.799,-30.791,-57.826,-30.69,-57.886,-30.59,-57.89,-30.551,-57.877,-30.515,-57.85,-30.485,-57.653,-30.329,-57.631,-30.297,-57.624,-30.258,-57.642,-30.193,-57.603,-30.191]],["Salto",[-57.82,-30.912,-57.807,-30.908,-57.796,-30.868,-57.799,-30.791,-57.775,-30.761,-57.753,-30.752,-57.701,-30.765,-57.636,-30.807,-57.572,-30.863,-57.479,-30.875,-57.424,-30.911,-57.292,-30.972,-57.236,-30.989,-57.156,-31.051,-57.071,-31.078,-57.044,-31.074,-57.0,-31.05,-56.934,-31.043,-56.783,-31.062,-56.699,-31.05,-56.61,-30.995,-56.549,-30.982,-56.526,-30.96,-56.481,-30.939,-56.455,-30.897,-56.434,-30.889,-56.406,-30.888,-56.342,-30.907,-56.177,-30.94,-56.14,-30.964,-56.106,-31.004,-56.01,-31.082,-56.037,-31.16,-56.056,-31.196,-56.079,-31.211,-56.161,-31.234,-56.183,-31.25,-56.186,-31.275,-56.158,-31.305,-56.183,-31.388,-56.22,-31.427,-56.257,-31.443,-56.284,-31.485,-56.317,-31.512,-56.351,-31.589,-56.354,-31.6,-56.331,-31.646,-56.32,-31.724,-56.322,-31.751,-56.374,-31.763,-56.389,-31.773,-56.406,-31.797,-56.442,-31.832,-56.457,-31.861,-56.503,-31.871,-56.58,-31.852,-56.639,-31.85,-56.702,-31.819,-56.77,-31.814,-56.803,-31.798,-56.829,-31.793,-56.939,-31.81,-57.004,-31.791,-57.059,-31.809,-57.177,-31.794,-57.225,-31.765,-57.327,-31.736,-57.374,-31.687,-57.48,-31.668,-57.595,-31.611,-57.75,-31.581,-57.766,-31.567,-57.787,-31.519,-57.862,-31.481,-57.907,-31.471,-57.948,-31.481,-57.955,-31.501,-58.004,-31.496,-58.039,-31.509,-58.075,-31.475,-58.063,-31.444,-57.99,-31.399,-57.981,-31.381,-57.976,-31.335,-57.966,-31.315,-57.936,-31.29,-57.905,-31.241,-57.912,-31.171,-57.899,-31.126,-57.855,-31.059,-57.863,-31.012,-57.912,-30.947,-57.904,-30.93,-57.885,-30.919,-57.843,-30.909,-57.82,-30.912]],["Rivera",[-55.817,-31.043,-55.764,-31.008,-55.745,-30.959,-55.732,-30.945,-55.666,-30.949,-55.653,-30.939,-55.655,-30.879,-55.65,-30.861,-55.634,-30.848,-55.613,-30.843,-55.592,-30.848,-55.564,-30.876,-55.511,-30.906,-55.369,-31.037,-55.354,-31.056,-55.338,-31.126,-55.294,-31.154,-55.282,-31.169,-55.26,-31.229,-55.244,-31.245,-55.188,-31.267,-55.122,-31.314,-55.087,-31.327,-55.061,-31.305,-55.042,-31.273,-55.029,-31.269,-54.97,-31.341,-54.941,-31.366,-54.9,-31.382,-54.85,-31.425,-54.82,-31.435,-54.62,-31.456,-54.592,-31.471,-54.562,-31.516,-54.51,-31.552,-54.483,-31.584,-54.477,-31.642,-54.467,-31.664,-54.52,-31.732,-54.521,-31.756,-54.499,-31.825,-54.504,-31.842,-54.554,-31.944,-54.589,-31.985,-54.573,-31.996,-54.544,-32.003,-54.54,-32.019,-54.546,-32.032,-54.582,-32.061,-54.572,-32.077,-54.575,-32.095,-54.589,-32.11,-54.655,-32.123,-54.701,-32.06,-54.738,-32.029,-54.813,-31.942,-54.859,-31.906,-54.883,-31.878,-54.953,-31.851,-55.042,-31.843,-55.116,-31.82,-55.25,-31.819,-55.377,-31.795,-55.504,-31.806,-55.566,-31.798,-55.603,-31.806,-55.625,-31.796,-55.649,-31.758,-55.649,-31.729,-55.661,-31.706,-55.647,-31.641,-55.666,-31.584,-55.687,-31.566,-55.746,-31.546,-55.791,-31.511,-55.815,-31.457,-55.816,-31.415,-55.835,-31.383,-55.857,-31.367,-55.977,-31.318,-56.064,-31.259,-56.098,-31.256,-56.121,-31.263,-56.158,-31.305,-56.188,-31.269,-56.183,-31.25,-56.161,-31.234,-56.079,-31.211,-56.056,-31.196,-56.037,-31.16,-56.01,-31.082,-55.864,-31.077,-55.847,-31.069,-55.817,-31.043]],["Rocha",[-53.521,-33.125,-53.537,-33.171,-53.536,-33.245,-53.514,-33.395,-53.537,-33.56,-53.54,-33.649,-53.512,-33.69,-53.457,-33.688,-53.44,-33.697,-53.424,-33.731,-53.411,-33.742,-53.379,-33.741,-53.415,-33.764,-53.451,-33.802,-53.473,-33.835,-53.525,-34.002,-53.53,-34.048,-53.539,-34.062,-53.591,-34.095,-53.64,-34.148,-53.711,-34.199,-53.756,-34.268,-53.78,-34.336,-53.764,-34.372,-53.765,-34.39,-53.806,-34.401,-53.898,-34.444,-53.972,-34.487,-54.125,-34.61,-54.137,-34.624,-54.146,-34.668,-54.26,-34.686,-54.232,-34.658,-54.253,-34.631,-54.239,-34.59,-54.253,-34.578,-54.28,-34.568,-54.329,-34.562,-54.28,-34.582,-54.304,-34.609,-54.345,-34.631,-54.345,-34.644,-54.337,-34.655,-54.321,-34.653,-54.323,-34.645,-54.289,-34.66,-54.28,-34.682,-54.288,-34.695,-54.531,-34.807,-54.536,-34.782,-54.517,-34.749,-54.533,-34.695,-54.536,-34.655,-54.524,-34.607,-54.498,-34.555,-54.503,-34.534,-54.519,-34.515,-54.525,-34.472,-54.537,-34.451,-54.537,-34.421,-54.527,-34.397,-54.502,-34.397,-54.493,-34.391,-54.484,-34.303,-54.492,-34.201,-54.482,-34.146,-54.461,-34.095,-54.482,-33.926,-54.423,-33.858,-54.416,-33.801,-54.375,-33.738,-54.383,-33.673,-54.369,-33.636,-54.348,-33.617,-54.268,-33.577,-54.23,-33.549,-54.208,-33.487,-54.143,-33.477,-54.11,-33.45,-54.057,-33.439,-54.009,-33.41,-53.989,-33.39,-53.963,-33.346,-53.895,-33.316,-53.846,-33.263,-53.808,-33.247,-53.798,-33.238,-53.785,-33.204,-53.769,-33.189,-53.689,-33.17,-53.616,-33.144,-53.521,-33.125]],["Treinta y Tres",[-53.183,-32.8,-53.204,-32.822,-53.271,-32.864,-53.299,-32.889,-53.307,-32.907,-53.31,-32.944,-53.327,-32.974,-53.449,-33.042,-53.483,-33.067,-53.512,-33.099,-53.521,-33.125,-53.616,-33.144,-53.689,-33.17,-53.769,-33.189,-53.785,-33.204,-53.798,-33.238,-53.808,-33.247,-53.846,-33.263,-53.895,-33.316,-53.963,-33.346,-53.989,-33.39,-54.009,-33.41,-54.057,-33.439,-54.11,-33.45,-54.126,-33.465,-54.234,-33.419,-54.258,-33.398,-54.287,-33.354,-54.306,-33.348,-54.355,-33.357,-54.414,-33.391,-54.427,-33.421,-54.439,-33.432,-54.493,-33.449,-54.572,-33.43,-54.603,-33.414,-54.715,-33.396,-54.782,-33.348,-54.826,-33.337,-54.914,-33.367,-54.941,-33.365,-54.999,-33.342,-55.056,-33.35,-55.125,-33.382,-55.145,-33.361,-55.148,-33.344,-55.14,-33.328,-55.108,-33.299,-55.091,-33.252,-55.111,-33.118,-55.095,-33.088,-55.023,-33.045,-55.01,-33.025,-55.011,-33.0,-55.028,-32.97,-55.012,-32.944,-54.959,-32.911,-54.92,-32.897,-54.878,-32.863,-54.82,-32.838,-54.746,-32.833,-54.675,-32.813,-54.622,-32.823,-54.597,-32.821,-54.583,-32.814,-54.564,-32.79,-54.514,-32.785,-54.489,-32.752,-54.411,-32.75,-54.326,-32.716,-54.316,-32.715,-54.293,-32.73,-54.2,-32.744,-54.173,-32.756,-54.124,-32.758,-54.045,-32.799,-54.031,-32.798,-54.023,-32.789,-54.037,-32.761,-54.029,-32.748,-53.996,-32.721,-53.968,-32.708,-53.948,-32.705,-53.844,-32.765,-53.667,-32.755,-53.607,-32.761,-53.5,-32.75,-53.468,-32.77,-53.428,-32.771,-53.393,-32.788,-53.371,-32.789,-53.329,-32.776,-53.183,-32.8]],["Cerro Largo",[-54.467,-31.664,-54.274,-31.823,-54.146,-31.91,-54.135,-31.909,-54.107,-31.884,-54.069,-31.88,-54.033,-31.898,-54.009,-31.927,-53.949,-31.937,-53.906,-31.959,-53.894,-31.97,-53.881,-32.001,-53.858,-32.021,-53.83,-32.036,-53.772,-32.047,-53.757,-32.055,-53.75,-32.104,-53.721,-32.162,-53.671,-32.226,-53.659,-32.254,-53.644,-32.356,-53.609,-32.388,-53.561,-32.45,-53.475,-32.508,-53.416,-32.564,-53.359,-32.58,-53.316,-32.603,-53.267,-32.607,-53.201,-32.637,-53.12,-32.707,-53.111,-32.722,-53.114,-32.741,-53.127,-32.755,-53.163,-32.779,-53.183,-32.8,-53.329,-32.776,-53.371,-32.789,-53.393,-32.788,-53.428,-32.771,-53.468,-32.77,-53.5,-32.75,-53.607,-32.761,-53.667,-32.755,-53.844,-32.765,-53.948,-32.705,-53.968,-32.708,-53.996,-32.721,-54.033,-32.751,-54.035,-32.766,-54.023,-32.789,-54.031,-32.798,-54.06,-32.795,-54.124,-32.758,-54.173,-32.756,-54.2,-32.744,-54.286,-32.731,-54.316,-32.715,-54.411,-32.75,-54.489,-32.752,-54.509,-32.781,-54.536,-32.79,-54.564,-32.79,-54.583,-32.814,-54.597,-32.821,-54.622,-32.823,-54.662,-32.813,-54.684,-32.814,-54.746,-32.833,-54.82,-32.838,-54.878,-32.863,-54.92,-32.897,-54.959,-32.911,-55.019,-32.95,-55.028,-32.97,-55.011,-33.0,-55.01,-33.025,-55.159,-33.018,-55.178,-32.997,-55.286,-32.936,-55.321,-32.891,-55.316,-32.826,-55.345,-32.777,-55.336,-32.764,-55.312,-32.757,-55.307,-32.748,-55.334,-32.686,-55.335,-32.668,-55.318,-32.625,-55.303,-32.56,-55.308,-32.527,-55.328,-32.494,-55.24,-32.459,-55.205,-32.457,-55.106,-32.485,-55.071,-32.481,-55.04,-32.469,-55.014,-32.451,-54.957,-32.389,-54.921,-32.38,-54.897,-32.349,-54.856,-32.329,-54.84,-32.31,-54.8,-32.238,-54.814,-32.205,-54.809,-32.186,-54.778,-32.149,-54.767,-32.112,-54.756,-32.102,-54.691,-32.129,-54.589,-32.11,-54.575,-32.095,-54.572,-32.077,-54.582,-32.061,-54.546,-32.032,-54.54,-32.019,-54.544,-32.003,-54.573,-31.996,-54.589,-31.985,-54.554,-31.944,-54.499,-31.825,-54.521,-31.756,-54.52,-31.732,-54.467,-31.664]],["Maldonado",[-54.531,-34.807,-54.604,-34.826,-54.636,-34.849,-54.699,-34.867,-54.873,-34.936,-54.914,-34.945,-54.939,-34.97,-54.959,-34.973,-54.952,-34.953,-54.962,-34.94,-54.994,-34.921,-55.033,-34.917,-55.041,-34.898,-55.06,-34.888,-55.13,-34.886,-55.222,-34.904,-55.26,-34.898,-55.338,-34.819,-55.374,-34.803,-55.385,-34.774,-55.419,-34.734,-55.416,-34.687,-55.458,-34.65,-55.473,-34.622,-55.312,-34.61,-55.281,-34.597,-55.168,-34.518,-55.083,-34.512,-54.997,-34.449,-54.892,-34.419,-54.85,-34.396,-54.84,-34.388,-54.814,-34.294,-54.785,-34.266,-54.776,-34.231,-54.777,-34.194,-54.699,-34.079,-54.656,-34.056,-54.574,-34.04,-54.546,-34.001,-54.535,-33.966,-54.524,-33.952,-54.482,-33.926,-54.461,-34.095,-54.482,-34.146,-54.492,-34.201,-54.484,-34.303,-54.493,-34.391,-54.502,-34.397,-54.527,-34.397,-54.537,-34.421,-54.537,-34.451,-54.525,-34.472,-54.519,-34.515,-54.503,-34.534,-54.498,-34.555,-54.533,-34.633,-54.533,-34.695,-54.517,-34.749,-54.536,-34.782,-54.531,-34.807]],["Canelones",[-55.374,-34.803,-55.468,-34.795,-55.51,-34.799,-55.602,-34.772,-55.647,-34.781,-55.693,-34.765,-55.757,-34.783,-55.792,-34.774,-55.889,-34.803,-56.038,-34.886,-56.053,-34.848,-56.051,-34.817,-56.036,-34.786,-56.039,-34.775,-56.082,-34.773,-56.12,-34.747,-56.138,-34.725,-56.177,-34.734,-56.198,-34.756,-56.219,-34.764,-56.253,-34.752,-56.273,-34.727,-56.293,-34.715,-56.331,-34.718,-56.364,-34.734,-56.387,-34.709,-56.46,-34.664,-56.471,-34.59,-56.46,-34.576,-56.442,-34.567,-56.398,-34.527,-56.396,-34.513,-56.408,-34.483,-56.401,-34.433,-56.384,-34.382,-56.364,-34.362,-56.334,-34.354,-56.289,-34.352,-56.212,-34.379,-56.146,-34.368,-56.128,-34.357,-56.098,-34.3,-55.999,-34.244,-55.976,-34.244,-55.902,-34.271,-55.882,-34.272,-55.84,-34.265,-55.772,-34.23,-55.744,-34.222,-55.619,-34.208,-55.579,-34.331,-55.533,-34.405,-55.544,-34.5,-55.479,-34.579,-55.473,-34.622,-55.458,-34.65,-55.416,-34.687,-55.419,-34.734,-55.385,-34.774,-55.374,-34.803]],["Montevideo",[-56.038,-34.886,-56.07,-34.901,-56.105,-34.898,-56.15,-34.92,-56.156,-34.941,-56.177,-34.916,-56.213,-34.908,-56.203,-34.888,-56.215,-34.88,-56.231,-34.878,-56.237,-34.893,-56.256,-34.906,-56.311,-34.906,-56.403,-34.855,-56.418,-34.843,-56.421,-34.828,-56.387,-34.802,-56.361,-34.797,-56.354,-34.77,-56.364,-34.734,-56.331,-34.718,-56.293,-34.715,-56.273,-34.727,-56.253,-34.752,-56.219,-34.764,-56.198,-34.756,-56.177,-34.734,-56.138,-34.725,-56.12,-34.747,-56.082,-34.773,-56.039,-34.775,-56.036,-34.786,-56.051,-34.817,-56.053,-34.848,-56.038,-34.886]],["San José",[-56.365,-34.794,-56.376,-34.783,-56.448,-34.758,-56.52,-34.755,-56.542,-34.767,-56.558,-34.765,-56.646,-34.723,-56.714,-34.707,-56.795,-34.698,-56.874,-34.67,-56.891,-34.66,-56.904,-34.636,-56.92,-34.623,-56.953,-34.603,-56.997,-34.564,-57.057,-34.527,-57.056,-34.513,-57.102,-34.476,-57.12,-34.463,-57.167,-34.448,-57.106,-34.404,-57.099,-34.394,-57.098,-34.354,-57.081,-34.329,-57.073,-34.302,-57.103,-34.268,-57.096,-34.232,-57.051,-34.206,-56.997,-34.19,-56.942,-34.148,-56.948,-34.127,-56.985,-34.079,-57.018,-34.047,-57.051,-34.026,-57.078,-33.963,-56.89,-33.988,-56.865,-33.985,-56.821,-33.967,-56.76,-33.911,-56.664,-33.888,-56.603,-33.85,-56.572,-33.856,-56.463,-33.902,-56.449,-33.935,-56.419,-34.055,-56.415,-34.097,-56.419,-34.121,-56.446,-34.167,-56.421,-34.231,-56.425,-34.307,-56.433,-34.325,-56.467,-34.345,-56.471,-34.36,-56.414,-34.414,-56.401,-34.433,-56.408,-34.483,-56.396,-34.521,-56.433,-34.561,-56.46,-34.576,-56.472,-34.597,-56.46,-34.664,-56.387,-34.709,-56.364,-34.734,-56.354,-34.77,-56.356,-34.785,-56.365,-34.794]],["Colonia",[-57.167,-34.448,-57.203,-34.442,-57.347,-34.443,-57.365,-34.43,-57.411,-34.432,-57.437,-34.445,-57.449,-34.432,-57.475,-34.43,-57.538,-34.454,-57.569,-34.427,-57.595,-34.425,-57.72,-34.463,-57.739,-34.461,-57.764,-34.474,-57.855,-34.471,-57.846,-34.463,-57.854,-34.448,-57.882,-34.441,-57.9,-34.417,-57.898,-34.376,-58.017,-34.253,-58.05,-34.24,-58.077,-34.192,-58.095,-34.178,-58.119,-34.169,-58.196,-34.159,-58.209,-34.148,-58.232,-34.089,-58.317,-33.987,-58.389,-33.942,-58.403,-33.923,-58.416,-33.876,-58.369,-33.867,-58.279,-33.836,-58.17,-33.778,-58.04,-33.804,-58.005,-33.856,-57.976,-33.865,-57.85,-33.862,-57.827,-33.87,-57.791,-33.899,-57.654,-33.938,-57.566,-33.935,-57.393,-33.896,-57.334,-33.918,-57.293,-33.946,-57.182,-33.949,-57.078,-33.963,-57.051,-34.026,-57.018,-34.047,-56.985,-34.079,-56.948,-34.127,-56.942,-34.148,-56.997,-34.19,-57.051,-34.206,-57.096,-34.232,-57.103,-34.268,-57.073,-34.302,-57.081,-34.329,-57.098,-34.354,-57.099,-34.394,-57.106,-34.404,-57.167,-34.448]],["Soriano",[-58.416,-33.876,-58.435,-33.785,-58.439,-33.699,-58.426,-33.613,-58.438,-33.551,-58.433,-33.528,-58.385,-33.47,-58.379,-33.449,-58.392,-33.424,-58.296,-33.377,-58.242,-33.318,-58.224,-33.308,-58.147,-33.312,-58.136,-33.308,-58.131,-33.253,-58.117,-33.234,-58.084,-33.219,-58.039,-33.247,-58.031,-33.238,-58.028,-33.205,-58.05,-33.187,-58.05,-33.164,-58.06,-33.144,-58.05,-33.13,-58.033,-33.126,-57.987,-33.135,-57.965,-33.131,-57.959,-33.095,-57.95,-33.087,-57.905,-33.075,-57.869,-33.044,-57.85,-33.04,-57.789,-33.061,-57.733,-33.056,-57.719,-33.066,-57.65,-33.085,-57.631,-33.081,-57.607,-33.047,-57.525,-33.021,-57.503,-33.024,-57.45,-33.05,-57.445,-33.081,-57.44,-33.091,-57.429,-33.095,-57.374,-33.075,-57.305,-33.095,-57.293,-33.108,-57.282,-33.147,-57.267,-33.143,-57.24,-33.116,-57.229,-33.153,-57.217,-33.157,-57.127,-33.123,-57.147,-33.164,-57.337,-33.355,-57.348,-33.371,-57.347,-33.387,-57.338,-33.4,-57.301,-33.425,-57.285,-33.478,-57.265,-33.503,-57.258,-33.541,-57.218,-33.583,-57.174,-33.597,-57.16,-33.61,-57.171,-33.642,-57.186,-33.752,-57.13,-33.843,-57.106,-33.927,-57.078,-33.963,-57.182,-33.949,-57.293,-33.946,-57.334,-33.918,-57.393,-33.896,-57.566,-33.935,-57.654,-33.938,-57.791,-33.899,-57.827,-33.87,-57.85,-33.862,-57.994,-33.862,-58.008,-33.852,-58.04,-33.804,-58.17,-33.778,-58.279,-33.836,-58.369,-33.867,-58.416,-33.876]],["Río Negro",[-58.392,-33.424,-58.413,-33.41,-58.419,-33.39,-58.413,-33.372,-58.361,-33.326,-58.351,-33.306,-58.367,-33.154,-58.351,-33.122,-58.31,-33.109,-58.174,-33.11,-58.138,-33.095,-58.084,-33.048,-58.056,-32.952,-58.048,-32.912,-58.057,-32.882,-58.131,-32.803,-58.138,-32.763,-58.138,-32.696,-58.145,-32.678,-58.138,-32.671,-58.157,-32.575,-58.177,-32.545,-58.191,-32.492,-58.103,-32.486,-58.08,-32.497,-58.045,-32.531,-58.015,-32.547,-57.996,-32.582,-57.909,-32.603,-57.809,-32.614,-57.778,-32.602,-57.768,-32.571,-57.757,-32.558,-57.584,-32.536,-57.562,-32.519,-57.543,-32.485,-57.505,-32.472,-57.47,-32.445,-57.401,-32.451,-57.336,-32.433,-57.296,-32.444,-57.268,-32.443,-57.175,-32.393,-57.089,-32.389,-57.04,-32.363,-57.014,-32.368,-56.927,-32.405,-56.903,-32.41,-56.834,-32.405,-56.772,-32.413,-56.725,-32.411,-56.67,-32.426,-56.605,-32.47,-56.559,-32.492,-56.564,-32.538,-56.6,-32.664,-56.629,-32.699,-56.631,-32.75,-56.667,-32.843,-56.686,-32.838,-56.735,-32.863,-56.782,-32.87,-56.805,-32.889,-56.816,-32.911,-56.815,-32.933,-56.864,-32.938,-56.87,-32.947,-56.864,-32.976,-56.868,-32.987,-56.915,-32.959,-56.925,-32.959,-56.937,-32.966,-56.932,-32.987,-56.985,-32.994,-56.969,-33.025,-57.024,-33.024,-57.083,-33.006,-57.118,-33.02,-57.156,-33.048,-57.174,-33.05,-57.179,-33.065,-57.172,-33.071,-57.152,-33.068,-57.13,-33.075,-57.127,-33.123,-57.161,-33.139,-57.217,-33.157,-57.229,-33.153,-57.24,-33.116,-57.267,-33.143,-57.282,-33.147,-57.293,-33.108,-57.305,-33.095,-57.374,-33.075,-57.429,-33.095,-57.44,-33.091,-57.445,-33.081,-57.45,-33.05,-57.503,-33.024,-57.547,-33.025,-57.574,-33.04,-57.607,-33.047,-57.631,-33.081,-57.65,-33.085,-57.719,-33.066,-57.733,-33.056,-57.789,-33.061,-57.85,-33.04,-57.869,-33.044,-57.905,-33.075,-57.95,-33.087,-57.959,-33.095,-57.965,-33.131,-57.987,-33.135,-58.033,-33.126,-58.06,-33.137,-58.05,-33.164,-58.05,-33.187,-58.028,-33.205,-58.031,-33.238,-58.039,-33.247,-58.084,-33.219,-58.117,-33.234,-58.131,-33.253,-58.136,-33.308,-58.147,-33.312,-58.224,-33.308,-58.242,-33.318,-58.296,-33.377,-58.392,-33.424]],["Tacuarembó",[-56.559,-32.492,-56.506,-32.357,-56.489,-32.335,-56.422,-32.289,-56.359,-32.232,-56.323,-32.103,-56.295,-32.043,-56.288,-31.94,-56.28,-31.93,-56.252,-31.922,-56.246,-31.914,-56.251,-31.895,-56.277,-31.863,-56.284,-31.794,-56.322,-31.751,-56.32,-31.724,-56.331,-31.646,-56.354,-31.6,-56.351,-31.589,-56.317,-31.512,-56.284,-31.485,-56.257,-31.443,-56.226,-31.431,-56.187,-31.395,-56.158,-31.305,-56.121,-31.263,-56.098,-31.256,-56.064,-31.259,-55.977,-31.318,-55.857,-31.367,-55.835,-31.383,-55.816,-31.415,-55.815,-31.457,-55.791,-31.511,-55.746,-31.546,-55.687,-31.566,-55.666,-31.584,-55.647,-31.641,-55.661,-31.699,-55.649,-31.729,-55.649,-31.758,-55.617,-31.802,-55.596,-31.806,-55.559,-31.798,-55.504,-31.806,-55.377,-31.795,-55.25,-31.819,-55.116,-31.82,-55.042,-31.843,-54.953,-31.851,-54.887,-31.875,-54.813,-31.942,-54.796,-31.969,-54.701,-32.06,-54.655,-32.123,-54.691,-32.129,-54.756,-32.102,-54.767,-32.112,-54.778,-32.149,-54.809,-32.186,-54.814,-32.205,-54.8,-32.238,-54.84,-32.31,-54.856,-32.329,-54.897,-32.349,-54.921,-32.38,-54.957,-32.389,-55.014,-32.451,-55.04,-32.469,-55.071,-32.481,-55.106,-32.485,-55.205,-32.457,-55.24,-32.459,-55.328,-32.494,-55.359,-32.499,-55.411,-32.472,-55.43,-32.471,-55.442,-32.46,-55.445,-32.438,-55.471,-32.427,-55.496,-32.445,-55.508,-32.49,-55.521,-32.503,-55.564,-32.511,-55.634,-32.495,-55.65,-32.497,-55.676,-32.54,-55.692,-32.546,-55.711,-32.548,-55.748,-32.522,-55.768,-32.52,-55.78,-32.526,-55.773,-32.57,-55.783,-32.579,-55.793,-32.608,-55.83,-32.634,-55.857,-32.626,-55.882,-32.603,-55.903,-32.604,-55.927,-32.615,-56.014,-32.7,-56.084,-32.707,-56.169,-32.726,-56.219,-32.794,-56.225,-32.823,-56.295,-32.823,-56.362,-32.815,-56.389,-32.833,-56.407,-32.861,-56.428,-32.859,-56.471,-32.831,-56.583,-32.836,-56.637,-32.858,-56.667,-32.843,-56.631,-32.75,-56.629,-32.699,-56.6,-32.664,-56.564,-32.538,-56.559,-32.492]],["Durazno",[-55.471,-32.427,-55.445,-32.438,-55.442,-32.46,-55.43,-32.471,-55.411,-32.472,-55.367,-32.497,-55.328,-32.494,-55.308,-32.527,-55.304,-32.573,-55.336,-32.68,-55.307,-32.748,-55.312,-32.757,-55.336,-32.764,-55.345,-32.777,-55.316,-32.826,-55.323,-32.88,-55.305,-32.918,-55.273,-32.946,-55.178,-32.997,-55.159,-33.018,-55.01,-33.025,-55.023,-33.045,-55.095,-33.088,-55.111,-33.118,-55.179,-33.151,-55.247,-33.204,-55.265,-33.208,-55.304,-33.196,-55.403,-33.242,-55.431,-33.27,-55.622,-33.361,-55.645,-33.369,-55.711,-33.364,-55.768,-33.403,-55.83,-33.426,-55.871,-33.436,-55.928,-33.422,-56.022,-33.434,-56.036,-33.441,-56.05,-33.469,-56.081,-33.489,-56.096,-33.493,-56.172,-33.478,-56.236,-33.48,-56.256,-33.469,-56.268,-33.44,-56.28,-33.429,-56.349,-33.431,-56.411,-33.401,-56.419,-33.409,-56.416,-33.469,-56.424,-33.483,-56.454,-33.497,-56.533,-33.496,-56.559,-33.465,-56.569,-33.415,-56.647,-33.339,-56.67,-33.305,-56.737,-33.281,-56.827,-33.266,-56.844,-33.25,-56.86,-33.207,-56.883,-33.193,-56.974,-33.178,-57.028,-33.184,-57.08,-33.162,-57.127,-33.123,-57.13,-33.075,-57.152,-33.068,-57.172,-33.071,-57.179,-33.065,-57.179,-33.054,-57.148,-33.044,-57.1,-33.01,-57.083,-33.006,-57.024,-33.024,-56.969,-33.025,-56.985,-32.994,-56.932,-32.987,-56.937,-32.966,-56.925,-32.959,-56.915,-32.959,-56.868,-32.987,-56.864,-32.976,-56.87,-32.947,-56.864,-32.938,-56.815,-32.933,-56.816,-32.911,-56.796,-32.881,-56.765,-32.864,-56.735,-32.863,-56.715,-32.856,-56.704,-32.843,-56.686,-32.838,-56.637,-32.858,-56.583,-32.836,-56.471,-32.831,-56.428,-32.859,-56.407,-32.861,-56.389,-32.833,-56.362,-32.815,-56.295,-32.823,-56.225,-32.823,-56.219,-32.794,-56.169,-32.726,-56.084,-32.707,-56.014,-32.7,-55.927,-32.615,-55.903,-32.604,-55.882,-32.603,-55.857,-32.626,-55.83,-32.634,-55.793,-32.608,-55.783,-32.579,-55.773,-32.57,-55.78,-32.526,-55.768,-32.52,-55.748,-32.522,-55.711,-32.548,-55.692,-32.546,-55.676,-32.54,-55.65,-32.497,-55.634,-32.495,-55.564,-32.511,-55.521,-32.503,-55.508,-32.49,-55.496,-32.445,-55.471,-32.427]],["Flores",[-57.127,-33.123,-57.08,-33.162,-57.039,-33.182,-56.974,-33.178,-56.872,-33.197,-56.854,-33.216,-56.844,-33.25,-56.827,-33.266,-56.737,-33.281,-56.67,-33.305,-56.647,-33.339,-56.569,-33.415,-56.559,-33.465,-56.517,-33.522,-56.461,-33.696,-56.424,-33.754,-56.428,-33.863,-56.439,-33.883,-56.463,-33.902,-56.572,-33.856,-56.603,-33.85,-56.664,-33.888,-56.76,-33.911,-56.821,-33.967,-56.89,-33.988,-57.078,-33.963,-57.103,-33.932,-57.13,-33.843,-57.186,-33.752,-57.171,-33.642,-57.16,-33.61,-57.174,-33.597,-57.218,-33.583,-57.255,-33.545,-57.265,-33.503,-57.285,-33.478,-57.301,-33.425,-57.338,-33.4,-57.347,-33.387,-57.348,-33.371,-57.337,-33.355,-57.147,-33.164,-57.127,-33.123]],["Florida",[-55.258,-33.208,-55.179,-33.151,-55.111,-33.118,-55.093,-33.262,-55.108,-33.299,-55.14,-33.328,-55.148,-33.344,-55.145,-33.361,-55.111,-33.403,-55.11,-33.44,-55.136,-33.474,-55.198,-33.501,-55.23,-33.564,-55.245,-33.579,-55.312,-33.602,-55.322,-33.61,-55.328,-33.65,-55.296,-33.697,-55.292,-33.719,-55.298,-33.758,-55.336,-33.833,-55.339,-33.866,-55.347,-33.88,-55.393,-33.911,-55.413,-33.95,-55.447,-33.987,-55.454,-34.025,-55.525,-34.083,-55.562,-34.149,-55.619,-34.208,-55.744,-34.222,-55.86,-34.27,-55.902,-34.271,-55.955,-34.249,-55.999,-34.244,-56.098,-34.3,-56.128,-34.357,-56.146,-34.368,-56.212,-34.379,-56.289,-34.352,-56.334,-34.354,-56.364,-34.362,-56.384,-34.382,-56.401,-34.433,-56.414,-34.414,-56.471,-34.36,-56.467,-34.345,-56.433,-34.325,-56.425,-34.307,-56.421,-34.231,-56.446,-34.167,-56.419,-34.121,-56.415,-34.097,-56.419,-34.055,-56.449,-33.935,-56.463,-33.902,-56.439,-33.883,-56.428,-33.863,-56.422,-33.763,-56.428,-33.743,-56.461,-33.696,-56.517,-33.522,-56.533,-33.496,-56.454,-33.497,-56.424,-33.483,-56.416,-33.469,-56.419,-33.409,-56.411,-33.401,-56.349,-33.431,-56.28,-33.429,-56.268,-33.44,-56.256,-33.469,-56.236,-33.48,-56.172,-33.478,-56.088,-33.492,-56.05,-33.469,-56.031,-33.437,-55.935,-33.423,-55.871,-33.436,-55.83,-33.426,-55.768,-33.403,-55.711,-33.364,-55.645,-33.369,-55.622,-33.361,-55.431,-33.27,-55.403,-33.242,-55.304,-33.196,-55.258,-33.208]],["Lavalleja",[-55.619,-34.208,-55.555,-34.14,-55.525,-34.083,-55.459,-34.031,-55.447,-33.987,-55.413,-33.95,-55.393,-33.911,-55.342,-33.873,-55.336,-33.833,-55.298,-33.758,-55.292,-33.719,-55.296,-33.697,-55.328,-33.65,-55.325,-33.618,-55.312,-33.602,-55.245,-33.579,-55.23,-33.564,-55.198,-33.501,-55.142,-33.478,-55.118,-33.457,-55.11,-33.44,-55.11,-33.409,-55.125,-33.382,-55.056,-33.35,-54.999,-33.342,-54.941,-33.365,-54.914,-33.367,-54.826,-33.337,-54.782,-33.348,-54.715,-33.396,-54.603,-33.414,-54.572,-33.43,-54.493,-33.449,-54.439,-33.432,-54.427,-33.421,-54.414,-33.391,-54.392,-33.381,-54.347,-33.354,-54.297,-33.349,-54.283,-33.358,-54.258,-33.398,-54.234,-33.419,-54.126,-33.465,-54.143,-33.477,-54.208,-33.487,-54.23,-33.549,-54.268,-33.577,-54.348,-33.617,-54.369,-33.636,-54.383,-33.673,-54.375,-33.738,-54.416,-33.801,-54.423,-33.858,-54.482,-33.926,-54.524,-33.952,-54.535,-33.966,-54.559,-34.024,-54.574,-34.04,-54.656,-34.056,-54.705,-34.086,-54.777,-34.194,-54.781,-34.257,-54.79,-34.273,-54.814,-34.294,-54.844,-34.393,-54.892,-34.419,-54.997,-34.449,-55.083,-34.512,-55.168,-34.518,-55.281,-34.597,-55.312,-34.61,-55.473,-34.622,-55.479,-34.579,-55.544,-34.5,-55.533,-34.405,-55.579,-34.331,-55.619,-34.208]]];
+const MC=["#f2f2f2","#cce3fd","#9dc8f7","#6aabf1","#2370cd","#1757ac","#0e3d7e"],MT=["#191919","#191919","#191919","#191919","#fff","#fff","#fff"];
+const TD=[.2,1,5,15,30,60],TA=[1,10,25,50,100,200];
+const kl=(v,T)=>{let k=0;while(k<6&&v>=T[k])k++;return k};
+const legend=(id,T)=>{$(id).innerHTML=MC.map((c,i)=>`<span style="background:${c};color:${MT[i]}">${i===0?"menos de "+T[0].toLocaleString("es-UY"):i===6?T[5]+" mm o más":T[i-1].toLocaleString("es-UY")+" a "+T[i]}</span>`).join("")};
+const VE={x0:-55.65,x1:-53.35,y0:-34.3,y1:-32.55},VU={x0:-58.6,x1:-53,y0:-35.1,y1:-30};
+const inUY=(o,a)=>DEP.some(([,r])=>{let k=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)if((r[i+1]>a)!==(r[j+1]>a)&&o<(r[j]-r[i])*(a-r[i+1])/(r[j+1]-r[i+1])+r[i])k=!k;return k});
+function mkGrid(V,st){const x0=Math.floor(V.x0/st)*st,y0=Math.floor(V.y0/st)*st,nx=Math.ceil((V.x1-x0)/st)+1,ny=Math.ceil((V.y1-y0)/st)+1,P=[],m=st*.55;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=+(x0+i*st).toFixed(3),a=+(y0+j*st).toFixed(3);if([[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(d=>inUY(o+d[0],a+d[1])))P.push({i:j*nx+i,a,o})}
+ return{x0,y0,nx,ny,st,P,m:MODELS.map(()=>null)}}
+/* pinta una grilla regular recortada al país; val: arreglo ny*nx con null donde no hay dato */
+function paint(id,V,g,val,T,places){
+ const el=$(id),W=Math.max(280,Math.min(620,el.clientWidth||500)),kx=Math.cos(33*Math.PI/180),sc=W/((V.x1-V.x0)*kx),H=Math.round((V.y1-V.y0)*sc);
+ const X=o=>(o-V.x0)*kx*sc,Y=a=>(V.y1-a)*sc;
+ if(!val||!val.some(v=>v!=null)){el.innerHTML='<p class="na" style="padding:12px;color:#666">Sin datos para mostrar todavía.</p>';return}
+ const f=val.slice();for(let pass=0;pass<4&&f.some(v=>v==null);pass++){const c=f.slice();for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){if(c[j*g.nx+i]!=null)continue;let s=0,n=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const q=i+a,w=j+b;if(q<0||w<0||q>=g.nx||w>=g.ny)continue;const v=c[w*g.nx+q];if(v!=null){s+=v;n++}}if(n)f[j*g.nx+i]=s/n}}
+ const R=2,cv=document.createElement("canvas"),of=document.createElement("canvas");cv.width=W*R;cv.height=H*R;of.width=W;of.height=H;
+ const ox=of.getContext("2d"),im=ox.createImageData(W,H),rgb=MC.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=Math.max(0,Math.min(g.nx-1.0001,((x+.5)/(kx*sc)+V.x0-g.x0)/g.st)),w=Math.max(0,Math.min(g.ny-1.0001,(V.y1-(y+.5)/sc-g.y0)/g.st)),i=u|0,j=w|0,p=u-i,q=w-j,k=j*g.nx+i;
+  const v=(f[k]*(1-p)+f[k+1]*p)*(1-q)+(f[k+g.nx]*(1-p)+f[k+g.nx+1]*p)*q,c=rgb[kl(v||0,T)],z=(y*W+x)*4;im.data[z]=c[0];im.data[z+1]=c[1];im.data[z+2]=c[2];im.data[z+3]=255}
+ ox.putImageData(im,0,0);
+ const x=cv.getContext("2d");x.scale(R,R);x.beginPath();for(const[,r]of DEP){for(let i=0;i<r.length;i+=2)i?x.lineTo(X(r[i]),Y(r[i+1])):x.moveTo(X(r[0]),Y(r[1]));x.closePath()}
+ x.save();x.clip();x.drawImage(of,0,0);x.restore();x.strokeStyle="#555";x.lineWidth=.8;x.stroke();
+ const at=(o,a)=>{const u=(o-g.x0)/g.st,w=(a-g.y0)/g.st,i=Math.max(0,Math.min(g.nx-2,u|0)),j=Math.max(0,Math.min(g.ny-2,w|0)),p=u-i,q=w-j,k=j*g.nx+i;return(f[k]*(1-p)+f[k+1]*p)*(1-q)+(f[k+g.nx]*(1-p)+f[k+g.nx+1]*p)*q};
+ const vis=places.filter(p=>p.o>=V.x0&&p.o<=V.x1&&p.a>=V.y0&&p.a<=V.y1).map(p=>({p,x:X(p.o),y:Y(p.a)})),box=vis.map(q=>[q.x-5,q.y-5,q.x+5,q.y+5]);let sv="",tx="";
+ for(const q of vis){const v=f1(q.p.v??at(q.p.o,q.p.a))+" mm",w=Math.max(q.p.n.length*6.6,v.length*7.2),own=box[vis.indexOf(q)];let best=null;
+  for(const[ax,dy,an]of[[8,-3,"start"],[-8,-3,"end"],[0,-22,"middle"],[0,16,"middle"],[8,12,"start"],[-8,12,"end"],[8,-20,"start"],[-8,-20,"end"]]){const lx=q.x+ax-(an==="end"?w:an==="middle"?w/2:0),b=[lx,q.y+dy-11,lx+w,q.y+dy+14];
+   const out=b[0]<0||b[2]>W||b[1]<0||b[3]>H,hit=box.filter(c=>c!==own&&b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]).length+(out?5:0);if(!best||hit<best.hit)best={hit,ax,dy,an,b};if(!hit)break}
+  box.push(best.b);sv+=`<circle cx="${q.x}" cy="${q.y}" r="3.5" fill="#191919" stroke="#fff" stroke-width="1.5"/>`;
+  tx+=`<text x="${q.x+best.ax}" y="${q.y+best.dy}" text-anchor="${best.an}">${esc(q.p.n)}</text><text class="v" x="${q.x+best.ax}" y="${q.y+best.dy+14}" text-anchor="${best.an}">${v}</text>`}
+ sv+=tx;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de lluvia en mm">${sv}</svg>`;el.prepend(cv);
+}
+let gE=null,gU=null,mBusy=false,mAt=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function gridModel(g,m){
+ for(let t=0;t<3;t++)for(const id of MODELS[m][2]){
+  let why="";
+  try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+g.P.map(p=>p.a)+"&longitude="+g.P.map(p=>p.o)+"&hourly=precipitation&timezone=America%2FMontevideo&past_days=1&forecast_days=9&models="+id),j=await r.json();
+   if(r.ok&&!j.error){const L=(Array.isArray(j)?j:[j]).map(x=>x.hourly);if(L.length===g.P.length){g.m[m]={t0:L[0].time[0],v:L.map(h=>h.precipitation)};return true}}
+   why=j.reason||""}catch(e){why="red"}
+  if(/minute/i.test(why)){$("mmsg").textContent="El servicio pide una pausa de un minuto por la cantidad de puntos. Sigue solo…";await wait(61000);break}
+  if(/limit/i.test(why))return false;
+ }
+ return false;
+}
+function openM(){if(!gE){gE=mkGrid(VE,.25);gU=mkGrid(VU,.5)}mctl();drawM();if(Date.now()-mAt>3*36e5)loadM()}
+function mctl(){const D=days7(),k=$("mper").value;$("mper").innerHTML='<option value="s3">Suma de 3 días</option><option value="s5">Suma de 5 días</option><option value="s7">Suma de 7 días</option>'+D.map(d=>`<option value="${d}">${wd(d)}</option>`).join("");$("mper").value=k&&[...$("mper").options].some(o=>o.value===k)?k:"s5";
+ if(!$("mmod").options.length)$("mmod").innerHTML='<option value="-1">Mediana de modelos</option>'+MODELS.map((m,i)=>`<option value="${i}">${m[0]} (${m[1]})</option>`).join("")}
+const days7=()=>{const n=now(),c=+$("cut").value,s=n.h<c?add(n.d,-1):n.d;return Array.from({length:7},(_,i)=>add(s,i))};
+async function loadM(force){
+ if(mBusy)return;mBusy=true;$("mre").disabled=true;const old=mAt;if(force){gE.m.fill(null);gU.m.fill(null)}
+ const sel=+$("mmod").value,list=sel<0?MODELS.map((_,i)=>i).filter(i=>use[i]):[sel];let fail=[];
+ for(const[g,nm]of[[gE,"la región"],[gU,"el país"]])for(const m of list){if(g.m[m])continue;$("mmsg").textContent="Cargando "+nm+": "+MODELS[m][0]+"…";if(!await gridModel(g,m)&&!fail.includes(MODELS[m][0]))fail.push(MODELS[m][0]);drawM()}
+ $("mmsg").textContent=fail.length?"No se pudo completar: "+fail.join(", ")+". Probá más tarde con Actualizar.":"";
+ if(sel<0&&!fail.length)mAt=Date.now();else mAt=old;mBusy=false;$("mre").disabled=false;
+}
+function gridVals(g,D,sel){ /* suma por modelo y después mediana: no es la suma de medianas */
+ const c=+$("cut").value,out=Array(g.nx*g.ny).fill(null);let n=0;
+ const ms=MODELS.map((_,i)=>i).filter(i=>g.m[i]&&(sel<0?use[i]:i===sel));
+ const per=ms.map(m=>{const G=g.m[m],off=D.map(d=>Math.round((Date.parse(d+"T00:00Z")-Date.parse(G.t0+"Z"))/36e5)+c+1);return G.v.map(h=>{let s=0;for(const o of off)for(let i=o;i<o+24;i++){const v=h[i];if(i<0||v==null)return null;s+=v}return s})}).filter(a=>a.some(v=>v!=null));
+ g.P.forEach((p,k)=>{const a=per.map(x=>x[k]).filter(v=>v!=null);if(a.length)out[p.i]=median(a)});
+ return{val:out,n:per.length};
+}
+function ptVal(i,D,sel){if(!fc)return null;const c=+$("cut").value,a=[];MODELS.forEach((_,m)=>{if(sel<0?!use[m]:m!==sel)return;let s=0;for(const d of D){const v=dayMM(m,i,d,c);if(v==null)return;s+=v}a.push(s)});return a.length?median(a):null}
+function drawM(){
+ if(!gE||$("m").hidden)return;const v=$("mper").value,all=days7(),D=v[0]==="s"?all.slice(0,+v[1]):[v],T=v[0]==="s"?TA:TD,sel=+$("mmod").value;
+ const tx=(v[0]==="s"?wd(D[0])+" al "+wd(D[D.length-1]):wd(v))+", "+(sel<0?"mediana de ":MODELS[sel][0]);
+ const E=gridVals(gE,D,sel),U=gridVals(gU,D,sel),pl=pts.map((p,i)=>({...p,v:ptVal(i,D,sel)??undefined}));
+ $("ms1").textContent=tx+(sel<0?E.n+" modelos":"");$("ms2").textContent=tx+(sel<0?U.n+" modelos":"");
+ paint("mapE",VE,gE,E.val,T,pl);
+ paint("mapU",VU,gU,U.val,T,[{n:"Montevideo",a:-34.9,o:-56.17},{n:"Salto",a:-31.39,o:-57.96},{n:"Tacuarembó",a:-31.71,o:-55.98},{n:"Treinta y Tres",a:-33.231,o:-54.386},{n:"Durazno",a:-33.38,o:-56.52}]);
+ legend("mleg",T);
+}
+$("mper").onchange=drawM;$("mmod").onchange=()=>{drawM();const s=+$("mmod").value;if(s<0?MODELS.some((_,i)=>use[i]&&!gU.m[i]):!gU.m[s])loadM()};$("mre").onclick=()=>loadM(true);
+
+/* ---------- satélite: IMERG 30 min (NASA GIBS), los colores se traducen a mm/h con la escala oficial ---------- */
+const SX=" (satélite)",SG={x0:-55.65,y0:-34.65,nx:24,ny:24,st:.1};let sat=load("sat",{}),lut=null,sBusy=false;
+async function getLut(){if(lut)return;const t=await(await fetch("https://gibs.earthdata.nasa.gov/colormaps/v1.0/GPM_Precipitation_Rate.xml")).text(),L={};
+ for(const m of t.matchAll(/<ColorMapEntry\b[^>]*>/g)){const c=m[0].match(/rgb="([^"]+)"/),v=m[0].match(/value="([^"]+)"/);if(!c||!v||/transparent="true"/.test(m[0]))continue;const n=v[1].match(/[\d.]+/g);if(n)L[c[1]]=n[1]?(+n[0]+ +n[1])/2:+n[0]}
+ if(Object.keys(L).length<50)throw Error("escala");lut=L}
+async function satDay(d){ /* día local 0-24 = 03 UTC a 03 UTC */
+ const s=Date.parse(d+"T03:00Z"),sum=new Float64Array(576);let k=0,miss=0;
+ await Promise.all(Array.from({length:10},async()=>{const cv=document.createElement("canvas");cv.width=cv.height=24;const x=cv.getContext("2d",{willReadFrequently:true});
+  while(k<48){const t=new Date(s+k++*18e5).toISOString().slice(0,19)+"Z";try{
+   const r=await fetch("https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&SRS=EPSG:4326&BBOX=-55.7,-34.7,-53.3,-32.3&WIDTH=24&HEIGHT=24&FORMAT=image/png&TRANSPARENT=true&TIME="+t);
+   if(!/png/.test(r.headers.get("content-type")||""))throw 0;const b=await createImageBitmap(await r.blob());x.clearRect(0,0,24,24);x.drawImage(b,0,0);const D=x.getImageData(0,0,24,24).data;
+   for(let i=0;i<576;i++)if(D[i*4+3]){const v=lut[D[i*4]+","+D[i*4+1]+","+D[i*4+2]];if(v!=null)sum[i]+=v/2}
+  }catch(e){miss++}}}));
+ if(miss>2)return false;const o=[];for(let j=23;j>=0;j--)for(let i=0;i<24;i++)o.push(Math.round(sum[j*24+i]*10)); /* de sur a norte, décimas de mm */
+ sat[d]=o;return true;
+}
+const satLast=()=>add(now().d,now().h>=9?-1:-2);
+async function loadSat(n){
+ if(sBusy)return;sBusy=true;const ref=$("ref").value<satLast()?$("ref").value:satLast(),D=Array.from({length:n},(_,i)=>add(ref,-i)).filter(d=>!sat[d]);let bad=0;
+ try{await getLut();for(let i=0;i<D.length;i++){$("satp").textContent=`Descargando día ${i+1} de ${D.length}…`;if(!await satDay(D[i]))bad++;else if(i%5===4)drawSat($("ref").value)}
+  const keep=Object.keys(sat).sort().slice(-60);sat=Object.fromEntries(keep.map(k=>[k,sat[k]]));save("sat",sat);
+  $("satp").textContent=bad?`${bad===1?"Falta 1 día":"Faltan "+bad+" días"}: NASA no los entregó completos.`:"Listo, hasta el "+dmy(ref)+"."}
+ catch(e){$("satp").textContent="No se pudo leer el servicio de NASA. Probá más tarde."}
+ sBusy=false;drawR();
+}
+const satAt=(d,p)=>{const i=Math.floor((p.o+55.7)*10+1e-6),j=Math.floor((p.a+34.7)*10+1e-6);return sat[d]&&i>=0&&j>=0&&i<24&&j<24?sat[d][j*24+i]/10:null};
+const satSt=p=>{const r={};if(p)for(const d in sat){const v=satAt(d,p);if(v!=null)r[d]=v}return{src:"satélite",ev:false,r}};
+function drawSat(ref){
+ const P=periods(ref).slice(0,4),has=Object.keys(sat).length;
+ $("rsat").innerHTML=!has?"":"<tr><th>Localidad</th>"+P.map((p,i)=>`<th scope="col">${p[0]}<br><span class="sub">${i?"desde "+dmy(p[1]).slice(0,5):dmy(ref).slice(0,5)}</span></th>`).join("")+"</tr>"+pts.map(p=>{const s=satSt(p);return`<tr><th scope="row">${esc(p.n)}</th>`+P.map(q=>{const z=sum(s,q[1],ref);return z.have?`<td><b>${fx(z.t)}</b>${z.have<z.n?`<small>${z.have} de ${z.n} días</small>`:""}</td>`:'<td class="na">sin dato</td>'}).join("")+"</tr>"}).join("");
+ $("satv").textContent=[INIA,PP].map(k=>{const s=db[k];if(!s)return"";let a=0,b=0,n=0;for(const d in sat){const v=satAt(d,POS[k]);if(v!=null&&s.r[d]!=null){a+=s.r[d];b+=v;n++}}return n?`${k}, ${n} ${n===1?"día":"días"} en común: estación ${fx(a)} mm, satélite ${fx(b)} mm.`:""}).filter(Boolean).join(" ");
+ const N=+$("smap").value,D=Array.from({length:N},(_,i)=>add(ref,-i)),ok=D.filter(d=>sat[d]),T=N>1?TA:TD;
+ if(!has){$("mapS").innerHTML="";$("sleg").innerHTML="";return}
+ const val=ok.length===N?Array.from({length:576},(_,i)=>ok.reduce((s,d)=>s+sat[d][i],0)/10):null;
+ if(val){paint("mapS",VE,SG,val,T,pts.map(p=>({...p,v:ok.reduce((s,d)=>s+(satAt(d,p)||0),0)})));legend("sleg",T)}else{$("mapS").innerHTML=`<p style="padding:12px;color:#666">Hay ${ok.length} de ${N} días descargados para este mapa.</p>`;$("sleg").innerHTML=""}
+}
+document.querySelectorAll("[data-sat]").forEach(b=>b.onclick=()=>loadSat(+b.dataset.sat));$("smap").onchange=()=>drawSat($("ref").value);
+$("inadd").onclick=()=>{const d=$("ind").value,v=[0,1,2].map(i=>$("in"+i).value.trim()),n=v.map(x=>x===""?null:/^traza$/i.test(x)?0:parseFloat(x.replace(",",".")));
+ if(!d||d>now().d||n.every(x=>x==null)||n.some(x=>x!=null&&!(x>=0&&x<=600))){say("Revisá: fecha que no sea futura y al menos un valor entre 0 y 600 mm.");return}
+ n.forEach((x,i)=>{if(x!=null)(db[INU[i]]||(db[INU[i]]={src:"INUMET",ev:false,r:{}})).r[d]=x;$("in"+i).value=""});keepDB("INUMET del "+dmy(d)+" guardado.");drawR()};
+
+/* ---------- datos juntados por el recolector (solo en la versión publicada) ---------- */
+const SRC={[PP]:"INIA GRAS, estación automática",[INIA]:"INIA GRAS",[INU[0]]:"INUMET",[INU[1]]:"INUMET, automática",[INU[2]]:"INUMET, automática"};
+async function auto(){
+ if(!/^https?:$/.test(location.protocol))return;
+ const get=async u=>{const r=await fetch(u+"?t="+Math.floor(Date.now()/6e5));if(!r.ok)throw Error(r.status);return r.json()};
+ try{
+  const e=await get("datos/estaciones.json");
+  for(const k in e.estaciones)if(POS[k]&&Object.keys(e.estaciones[k]).length){const s=db[k]||(db[k]={src:SRC[k],ev:false,r:{}});Object.assign(s.r,e.estaciones[k])}
+  const F=x=>x?dmy(x.slice(0,10))+" "+x.slice(11,16):"nunca",bad=Object.entries(e.estado||{}).filter(x=>!x[1].ok);
+  $("auto").hidden=false;$("auto").textContent=(e.actualizado?"Datos juntados automáticamente el "+F(e.actualizado)+".":"El recolector todavía no corrió.")+(bad.length?" No respondieron: "+bad.map(([k,v])=>k+" (última vez: "+F(v.ultima)+")").join(", ")+".":"");
+  const ok=k=>e.estado&&e.estado[k]&&e.estado[k].ok;$("manInu").hidden=!!ok("INUMET");$("manInia").hidden=!!(ok(PP)&&ok(INIA));
+ }catch(x){$("auto").hidden=false;$("auto").textContent="No se pudieron leer los datos automáticos. Se muestran los guardados en este navegador."}
+ try{const j=await get("datos/satelite.json");for(const d in j)if(Array.isArray(j[d])&&j[d].length===576)sat[d]=j[d];if(Object.keys(j).length)$("satp").textContent="Hasta el "+dmy(Object.keys(j).sort().pop())+"."}catch(x){}
+ if(!$("r").hidden)drawR();
+}
+/* ---------- eventos ---------- */
+function tab(x){for(const k of["f","m","r"]){$(k).hidden=k!==x;$("t-"+k).setAttribute("aria-selected",k===x)}x==="f"?drawF():x==="m"?openM():drawR()}
+$("t-f").onclick=()=>tab("f");$("t-r").onclick=()=>tab("r");$("t-m").onclick=()=>tab("m");
+$("ov").onclick=e=>{const b=e.target.closest("[data-p]");if(b){sel=+b.dataset.p;drawF();$("dt").scrollIntoView({behavior:"smooth",block:"start"})}};
+$("days").onchange=$("cut").onchange=drawF;$("reload").onclick=refresh;
+function phead(){const n=now(),f=$("r").hidden,w=$(f?"who":"who2").value.trim();$("smp").textContent="Mapa satelital: "+$("smap").selectedOptions[0].text;$("phead").textContent=(w?"Para: "+w+". ":"")+"Emitido el "+dmy(n.d)+" a las "+n.t+(f?". Pronóstico consultado el "+(fc?fc.at:"–")+". Cada día va de "+$("cut").selectedOptions[0].text+".":". Acumulados hasta el "+dmy($("ref").value)+".")}
+addEventListener("beforeprint",phead);
+document.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>{phead();print()});
+function lists(){
+ $("mods").innerHTML=MODELS.map((m,i)=>`<label class="chk"><input type="checkbox" data-m="${i}" ${use[i]?"checked":""}>${m[0]}</label>`).join("");
+ $("plist").innerHTML=pts.map((p,i)=>`<button class="b" data-x="${i}" aria-label="Quitar ${esc(p.n)}">${esc(p.n)} ✕</button>`).join("");
+}
+$("mods").onchange=e=>{use[+e.target.dataset.m]=e.target.checked?1:0;save("use",use);drawF()};
+$("plist").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;if(pts.length<2){$("fmsg").textContent="Tiene que quedar al menos un punto.";return}pts.splice(+b.dataset.x,1);sel=0;fc=null;save("pts",pts);lists();refresh()};
+$("padd").onclick=()=>{const n=$("pn").value.trim(),a=parseFloat($("pa").value.replace(",",".")),o=parseFloat($("po").value.replace(",","."));
+ if(!n||!(a>-35.5&&a<-30)||!(o>-58.7&&o<-53)){$("fmsg").textContent="Revisá el punto: hace falta un nombre, latitud entre -30 y -35,5 y longitud entre -53 y -58,7, las dos en grados decimales y negativas.";scrollTo({top:0});return}
+ pts.push({n,a,o});sel=pts.length-1;fc=null;save("pts",pts);["pn","pa","po"].forEach(i=>$(i).value="");lists();refresh()};
+$("ref").onchange=drawR;$("st").onchange=()=>bars($("ref").value);
+$("madd").onclick=()=>{const n=$("mn").value.trim(),d=$("md").value,v=parseFloat($("mm").value.replace(",",".")),src=$("ms").value;
+ if(!n||!d||!(v>=0&&v<=600)||d>now().d){say("Falta algo: lugar, fecha que no sea futura y mm entre 0 y 600.");return}
+ const k=n+(src==="Otra"?" (otra fuente)":"");if(POS[k]){say("Esa estación se actualiza en su propia sección.");return}
+ const s=db[k]||(db[k]={src,ev:true,r:{}}),old=s.r[d];s.r[d]=v;$("mm").value="";keepDB(`${k}, ${dmy(d)}: ${fx(v)} mm anotados${old!=null?" (antes decía "+fx(old)+")":""}.`);drawR()};
+$("csv").onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text(),toa=/Rain_mm_Tot/.test(txt),p=toa?parseTOA(txt):parseCSV(txt);e.target.value="";
+ if(toa&&!/_PP\b|_PP"/.test(txt.split("\n")[0])){say("Ese archivo es de otra estación automática. Por ahora la app reconoce el de Palo a Pique.");return}
+ const K=toa?PP:INIA;
+ if(!p.n){say("No encontré fechas con lluvia en ese archivo. Exportá solo la variable «Precip. Acumulada», en valores diarios.");return}
+ const s=db[K]||(db[K]={src:toa?"INIA GRAS, estación automática":"INIA GRAS",ev:false,r:{}});Object.assign(s.r,p.out);
+ keepDB(`Se cargaron ${p.n.toLocaleString("es-UY")} días de ${K}, hasta el ${dmy(last(s))}.${p.bad?` Líneas sin dato válido: ${p.bad}.`:""}`);drawR()};
+$("bk").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({db,pts,use})],{type:"application/json"}));a.download="lluvias-copia-"+now().d+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+$("rs").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());
+ if(!j.db||!Object.values(j.db).every(s=>s&&typeof s.src==="string"&&s.r&&Object.entries(s.r).length&&Object.entries(s.r).every(([d,v])=>/^\d{4}-\d\d-\d\d$/.test(d)&&typeof v==="number")))throw 0;
+ db=j.db;if(Array.isArray(j.pts)&&j.pts.length&&j.pts.every(p=>typeof p.n==="string"&&isFinite(p.a)&&isFinite(p.o))){pts=j.pts;save("pts",pts);lists();refresh()}
+ keepDB("Copia restaurada.");drawR()}catch(x){say("Ese archivo no es una copia válida. No se cambió nada.")}e.target.value=""};
+let arm="";$("del").onclick=()=>{const n=$("dst").value;if(!n)return;if(arm!==n){arm=n;$("del").textContent="Confirmar borrado";return}delete db[n];arm="";$("del").textContent="Borrar";keepDB("Se borraron los registros de "+n+".");drawR()};
+$("dst").onchange=()=>{arm="";$("del").textContent="Borrar"};
+const tip=$("tip");document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){tip.style.display="none";return}tip.textContent=t.dataset.tip;tip.style.display="block";tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.max(4,e.clientY-tip.offsetHeight-12)+"px"});
+document.addEventListener("pointerdown",e=>e.target.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:e.clientX,clientY:e.clientY})));
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>!$("f").hidden?drawF():!$("m").hidden?drawM():drawR(),150)});
+$("leg").innerHTML=[["k0","0"],["k1","menos de 1"],["k2","1 a 5"],["k3","5 a 15"],["k4","15 a 30"],["k5","30 a 60"],["k6","60 mm o más"]].map(x=>`<span class="${x[0]}">${x[1]}</span>`).join("");
+$("ref").value=add(now().d,-1);$("md").value=$("ind").value=now().d;lists();drawF();refresh();auto();
+</script>
+</body>
+</html>
